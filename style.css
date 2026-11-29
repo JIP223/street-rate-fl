@@ -414,3 +414,18 @@ a.ct:hover rect, a.ct:focus rect { stroke: var(--later); stroke-width: 4; stroke
   .zip-row input { flex: 1 1 100%; }
   .zip-row button[type="submit"] { width: 100%; }
 }
+
+/* ---------- size guide, city grid, related links ---------- */
+.city-grid-wrap { margin: 1.75rem 0 2rem; }
+.city-grid-heading { margin: 0 0 .85rem; }
+.city-grid { margin: 0 0 .75rem; }
+.city-grid .city-card p { color: var(--ink-2); margin: 0 0 .7rem; }
+.city-grid .city-card .go { margin: 0; }
+.size-list { display: grid; gap: 1rem; margin: 1.4rem 0 2rem; }
+.size-list .card { padding: 1.15rem 1.2rem 1.05rem; }
+.size-list h2 { margin: 0 0 .4rem; font-size: 1.25rem; }
+.size-sq { display: inline-block; margin-left: .4rem; font-size: .88rem; font-weight: 500; letter-spacing: 0; color: var(--ink-3); font-family: var(--sans); }
+.related { margin: 2.5rem 0 0; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+.related h2 { margin: 0 0 .8rem; }
+.related-links { list-style: none; padding: 0; margin: 0 0 1rem; display: flex; flex-wrap: wrap; gap: .45rem .9rem; }
+.related-links a { font-weight: 600; }
