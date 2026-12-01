@@ -429,3 +429,6 @@ a.ct:hover rect, a.ct:focus rect { stroke: var(--later); stroke-width: 4; stroke
 .related h2 { margin: 0 0 .8rem; }
 .related-links { list-style: none; padding: 0; margin: 0 0 1rem; display: flex; flex-wrap: wrap; gap: .45rem .9rem; }
 .related-links a { font-weight: 600; }
+
+.town-links { margin: 0 0 1.5rem; color: var(--ink-2); max-width: 46rem; }
+.town-links a { font-weight: 600; }
