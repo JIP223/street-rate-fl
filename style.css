@@ -259,7 +259,26 @@ td.num, th.num { text-align: right; white-space: nowrap; }
   main { padding-block: 1.2rem 4rem; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
-@media print { .site-head, .partner, .site-foot .cols { display: none; } }
+/* Free checklists / printable inventory */
+.inventory-meta { display: grid; gap: .7rem 1.2rem; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); margin: 0 0 1.1rem; }
+.inventory-meta label { display: flex; flex-direction: column; gap: .3rem; font-size: .88rem; font-weight: 600; color: var(--ink-2); }
+.inventory-meta input { font: inherit; font-weight: 400; color: var(--ink); border: 1px solid var(--line-2); border-radius: 8px; padding: .45rem .6rem; background: var(--surface); }
+.table-wrap { overflow-x: auto; margin: 0 0 1rem; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); }
+table.inventory { width: 100%; border-collapse: collapse; min-width: 40rem; }
+table.inventory th, table.inventory td { border-bottom: 1px solid var(--line); padding: .55rem .55rem; }
+table.inventory th { font-size: .78rem; }
+table.inventory td { height: 2.1rem; }
+table.inventory tbody tr:last-child td { border-bottom: 0; }
+
+@media print {
+  .site-head, .partner, .site-foot .cols, .no-print, .skip { display: none !important; }
+  .site-foot { border: 0; }
+  table.inventory td { height: 1.7rem; }
+  a[href]::after { content: none !important; }
+  body { background: #fff; }
+  .wrap.narrow { max-width: none; }
+}
+
 
 /* Counties page: county tile map, ad-vs-later bars, county listings */
 .map-grid { display: grid; grid-template-columns: minmax(0, 1fr) 16rem; gap: 1.5rem; align-items: start; margin: 1.5rem 0 2rem; }
