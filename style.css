@@ -451,3 +451,72 @@ a.ct:hover rect, a.ct:focus rect { stroke: var(--later); stroke-width: 4; stroke
 
 .town-links { margin: 0 0 1.5rem; color: var(--ink-2); max-width: 46rem; }
 .town-links a { font-weight: 600; }
+
+/* ---------- v2: local-directory look (Dec 2026) ----------
+   Plainer type, solid header, button rows on every listing, jump bar,
+   nearby-county chips. Overrides the rules above; no framework. */
+:root { --radius: 10px; --radius-sm: 8px; --shadow: 0 1px 2px rgba(21,25,31,.06); --go: #0d6b5e; --go-ink: #fff; }
+@media (prefers-color-scheme: dark) { :root { --go: #4fc2ad; --go-ink: #0f1216; } }
+body { font-size: 16.5px; line-height: 1.6; }
+.site-head { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; border-bottom: 1px solid var(--line-2); }
+.site-nav a { border-radius: 6px; font-weight: 550; }
+.site-nav a[aria-current] { background: var(--go); color: var(--go-ink); }
+main { padding-block: 1.4rem 3rem; }
+h1 { font-size: clamp(1.65rem, 3.4vw, 2.3rem); line-height: 1.15; letter-spacing: -.02em; margin: .1rem 0 .7rem; }
+h2 { font-size: clamp(1.2rem, 2.2vw, 1.45rem); letter-spacing: -.01em; margin: 2.2rem 0 .7rem; scroll-margin-top: 72px; }
+h3 { scroll-margin-top: 72px; }
+.lede { font-size: 1.05rem; color: var(--ink-2); max-width: 42rem; }
+.eyebrow { color: var(--go); letter-spacing: .06em; }
+.crumbs { margin-bottom: .6rem; }
+.crumbs [aria-current] { color: var(--ink-2); }
+.card { border-radius: var(--radius); box-shadow: var(--shadow); padding: 1rem 1.1rem; display: flex; flex-direction: column; }
+.card.facility > .actions { margin-top: auto; }
+.glance { border-radius: var(--radius); }
+.glance dd { font-size: 1.35rem; }
+.fresh { margin-bottom: 1rem; }
+.pill { border-color: var(--line-2); }
+
+/* jump bar */
+.jump { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem .8rem; margin: .2rem 0 1.2rem; padding: .7rem .9rem; background: var(--surface); border: 1px solid var(--line-2); border-radius: var(--radius); font-size: .9rem; }
+.jump > span { font-weight: 650; color: var(--ink-3); font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; }
+.jump ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .35rem; }
+.jump a { display: inline-block; padding: .22rem .6rem; border-radius: 6px; background: var(--surface-2); border: 1px solid var(--line); text-decoration: none; color: var(--ink); }
+.jump a:hover { border-color: var(--go); color: var(--go); }
+.jump a.city { background: var(--promo-soft); border-color: transparent; }
+
+/* listing buttons */
+.actions { display: flex; flex-wrap: wrap; gap: .45rem; padding-top: .85rem; margin-top: .85rem; border-top: 1px solid var(--line); }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: .45rem .85rem; border-radius: 8px; font-weight: 600; font-size: .9rem; text-decoration: none; line-height: 1.2; }
+.btn-go { background: var(--go); color: var(--go-ink); flex: 1 1 100%; }
+.btn-go:hover { filter: brightness(1.08); text-decoration: none; }
+.btn-line { background: var(--surface); color: var(--ink); border: 1px solid var(--line-2); flex: 1 1 auto; }
+.btn-line:hover { border-color: var(--go); color: var(--go); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.facility .source { margin-top: .5rem; }
+
+/* local company cards */
+.local-card .addr { font-size: .9rem; color: var(--ink-2); margin: 0 0 .6rem; }
+.local-card table.mini { width: 100%; min-width: 0; border-collapse: collapse; font-size: .9rem; margin: 0 0 .5rem; }
+.local-card table.mini th { background: none; color: var(--ink); font-size: .9rem; }
+.local-card table.mini th, .local-card table.mini td { padding: .3rem .1rem; border-bottom: 1px solid var(--line); text-align: left; font-weight: 500; }
+.local-card table.mini thead th { font-size: .75rem; color: var(--ink-3); text-transform: uppercase; letter-spacing: .05em; }
+.local-card table.mini td { text-align: right; font-weight: 650; color: var(--promo); }
+.local-card .noprice { font-size: .9rem; color: var(--ink-2); }
+.checked-line { font-size: .88rem; color: var(--ink-3); margin-top: -.3rem; }
+
+/* keep-looking block */
+.keep { margin-top: 2.5rem; padding: 1.2rem 1.3rem; background: var(--surface); border: 1px solid var(--line-2); border-radius: var(--radius); }
+.keep-grid { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); }
+.keep h2 { margin: 0 0 .7rem; font-size: 1.15rem; }
+.chips { list-style: none; margin: 0 0 .8rem; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+.chips a { display: inline-block; padding: .4rem .75rem; border-radius: 8px; border: 1px solid var(--line-2); text-decoration: none; color: var(--ink); font-weight: 600; font-size: .92rem; }
+.chips a:hover { border-color: var(--go); color: var(--go); }
+.keep .more { font-weight: 650; }
+.linklist { margin: 0; padding-left: 1.1rem; }
+.linklist li + li { margin-top: .3rem; }
+.sources ul { margin: 0 0 .6rem; padding-left: 1.1rem; }
+@media (max-width: 560px) {
+  .site-head .wrap { flex-wrap: wrap; padding-block: .4rem; }
+  .site-nav { justify-content: flex-start; overflow-x: auto; flex-wrap: nowrap; width: 100%; padding-bottom: .2rem; }
+  .card { padding: .9rem; }
+}
