@@ -11,7 +11,11 @@ FAILS the run (exit 1) on:
     "$84 × 12 + $29 = $1,037" or "($84 × 4) + ($167 × 8) + $29 = $1,701"
   - a month-5 step whose difference is wrong, e.g.
     "$84 /mo → $167 /mo +$83 from month 5"
+  - FAQPage structured data with a question that isn't shown on the page
+    (Google: FAQ markup must match visible text; tools/render_faq.py shows it)
 WARNS (printed, exit 0) on:
+  - an FAQ answer with a dollar amount that appears nowhere else on the page
+    (a sign the FAQ was not updated with the prices)
   - a page that links publicstorage.com with no rates-change-often line
     (Muse's mogul-sites #1 ruling; pages word it their own way)
   - a page without the GA tag G-L0DSH6DGEX
@@ -32,6 +36,7 @@ RATE_LINE = 'Public Storage changes web rates often'
 # Pages may word it their own way ("They change often, so confirm...").
 RATE_LIKE = re.compile(r'chang\w*\s+(?:web rates\s+)?often', re.I)
 GA = 'G-L0DSH6DGEX'
+FAQ_SECTION = re.compile(r'<h2 id="faq".*?(?=<h2|<!-- TEMPLATE|</main>)', re.S)
 
 
 def num(s):
@@ -77,6 +82,26 @@ def check_text(t):
     return n, errors
 
 
+def check_faq(raw):
+    """(errors, warnings) for one page's FAQPage data."""
+    import render_faq as rf
+    try:
+        pairs = rf.faqs(raw)
+    except ValueError as e:  # bad JSON-LD
+        return [f'structured data does not parse: {e}'], []
+    errors = [f'FAQ question not shown on the page: "{q}"' for q in rf.hidden(raw)]
+    rest = text_of(FAQ_SECTION.sub(' ', raw[raw.find('<body'):]))
+    amounts = lambda t: {m.rstrip(',') for m in re.findall(MONEY, t)}
+    shown = amounts(rest)
+    warns = []
+    for q, a in pairs:
+        missing = sorted(amounts(a) - shown)
+        if missing:
+            warns.append(f'FAQ answer to "{q}" has ' + ', '.join('$' + m for m in missing) +
+                         ' that appear nowhere else on the page')
+    return errors, warns
+
+
 def main(root='.'):
     failed, checked, warns = 0, 0, []
     for path in sorted(glob.glob(os.path.join(root, '**', '*.html'), recursive=True)):
@@ -89,6 +114,11 @@ def main(root='.'):
             print(f'::error file={rel}::{e}')
         if PS_LINK in raw and not RATE_LIKE.search(text_of(raw)):
             warns.append(f'{rel}: links Public Storage but has no rates-change-often line ("{RATE_LINE}")')
+        ferr, fwarn = check_faq(raw)
+        for e in ferr:
+            failed += 1
+            print(f'::error file={rel}::{e}')
+        warns += [f'{rel}: {w}' for w in fwarn]
         if GA not in raw:
             warns.append(f'{rel}: no GA tag {GA}')
     for w in warns:

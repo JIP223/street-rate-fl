@@ -49,5 +49,37 @@ class PageTests(unittest.TestCase):
         self.assertIsNone(c.RATE_LIKE.search('Figures can change'))
 
 
+
+class FaqTests(unittest.TestCase):
+    LD = ('<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"FAQPage",'
+          '"mainEntity":[{"@type":"Question","name":"How much is a 10x10 in Ocala?",'
+          '"acceptedAnswer":{"@type":"Answer","text":"$63 a month online."}}]}]}</script>')
+
+    def page(self, body):
+        return f'<html><head>{self.LD}</head><body>{body}</body></html>'
+
+    def test_hidden_question_fails(self):
+        errors, _ = c.check_faq(self.page('<p>$63 a month.</p>'))
+        self.assertEqual(len(errors), 1)
+
+    def test_rendered_question_passes(self):
+        import render_faq as rf
+        raw = rf.render(self.page('<p>Ocala lists $63/mo.</p><!-- TEMPLATE 9 --><h2 id="sources">Sources</h2>'))
+        self.assertIn('<h2 id="faq">Common questions</h2>', raw)
+        self.assertEqual(c.check_faq(raw), ([], []))
+        self.assertEqual(rf.render(raw), raw)            # idempotent
+
+    def test_faq_amount_missing_elsewhere_warns(self):
+        import render_faq as rf
+        raw = rf.render(self.page('<p>Ocala lists $70/mo.</p><!-- TEMPLATE 9 --><h2 id="sources">Sources</h2>'))
+        errors, warns = c.check_faq(raw)
+        self.assertEqual(errors, [])
+        self.assertEqual(len(warns), 1)
+        self.assertIn('$63', warns[0])
+
+    def test_visible_check_ignores_x_vs_times_sign(self):
+        errors, _ = c.check_faq(self.page('<h3>How much is a 10×10 in Ocala?</h3><p>$63 a month online.</p>'))
+        self.assertEqual(errors, [])
+
 if __name__ == '__main__':
     unittest.main()
