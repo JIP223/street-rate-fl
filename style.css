@@ -123,8 +123,8 @@ main { padding-block: 2.2rem 4rem; }
 .pill.is-old::before { background: var(--later); }
 
 /* ---------- at a glance ---------- */
-.glance { display: grid; gap: 1px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); background: var(--line); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; margin: 0 0 1rem; }
-.glance > div { background: var(--surface); padding: 1rem 1.2rem; }
+.glance { display: grid; gap: 1px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; margin: 0 0 1rem; }
+.glance > div { box-shadow: 0 0 0 1px var(--line); padding: 1rem 1.2rem; }
 .glance dt { font-size: .8rem; color: var(--ink-3); margin-bottom: .2rem; }
 .glance dd { margin: 0; font-family: var(--nums); font-variant-numeric: tabular-nums; font-size: 1.6rem; font-weight: 650; letter-spacing: -.02em; }
 .glance dd small { display: block; font-family: var(--sans); font-size: .8rem; font-weight: 400; color: var(--ink-3); letter-spacing: 0; }
@@ -157,6 +157,7 @@ main { padding-block: 2.2rem 4rem; }
 /* ---------- tables ---------- */
 .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); }
 table { width: 100%; border-collapse: collapse; font-size: .92rem; min-width: 34rem; }
+#storage-prices-by-county table { min-width: 0; }
 th, td { text-align: left; padding: .75rem .9rem; border-bottom: 1px solid var(--line); vertical-align: top; }
 th { font-size: .78rem; font-weight: 600; color: var(--ink-3); background: var(--surface-2); }
 tr:last-child td { border-bottom: 0; }
