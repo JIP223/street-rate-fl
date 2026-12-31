@@ -1,5 +1,9 @@
 """Tests for tools/check_site.py (stdlib only)."""
+import json
 import os
+import re
+import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -80,6 +84,47 @@ class FaqTests(unittest.TestCase):
     def test_visible_check_ignores_x_vs_times_sign(self):
         errors, _ = c.check_faq(self.page('<h3>How much is a 10×10 in Ocala?</h3><p>$63 a month online.</p>'))
         self.assertEqual(errors, [])
+
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
+TILES = re.compile(r'class="ct (t\d)"><title>([^<]*)</title>.*?class="pr">([^<]*)<')
+# runs the site's own script on a stand-in page made of the real tiles
+FAKE_PAGE = r"""
+const fs = require('fs'), tiles = JSON.parse(process.argv[2]).map(([c, , price]) => {
+  const on = new Set(['ct', c]);
+  return {on, querySelector: () => ({textContent: price}), classList: {toggle: (k, v) => v ? on.add(k) : on.delete(k)}};
+});
+globalThis.window = globalThis;
+globalThis.document = {readyState: 'complete', querySelectorAll: q => q === 'a.ct' ? tiles : []};
+eval(fs.readFileSync(process.argv[1], 'utf8'));
+console.log(JSON.stringify(tiles.map(t => [...t.on].filter(c => c !== 'ct').join())));
+"""
+
+
+@unittest.skipUnless(shutil.which('node'), 'needs node')
+class MapColorTests(unittest.TestCase):
+    def test_every_tile_wears_the_color_of_its_price(self):
+        for name in ('index.html', 'counties.html'):
+            with open(os.path.join(ROOT, name), encoding='utf-8') as f:
+                tiles = TILES.findall(f.read())
+            self.assertEqual(len(tiles), 67)
+            out = subprocess.run(['node', '-e', FAKE_PAGE, os.path.join(ROOT, 'js', 'zip-search.js'), json.dumps(tiles)],
+                                 capture_output=True, text=True, check=True).stdout
+            for (_, title, price), got in zip(tiles, json.loads(out)):
+                n = None if price == 'call' else float(price.strip('$'))
+                want = 't0' if n is None else 't4' if n < 60 else 't3' if n < 80 else 't2' if n < 90 else 't1'
+                self.assertEqual(got, want, f'{name}: {title}')
+
+
+class CityRangeTests(unittest.TestCase):
+    def test_counties_page_quotes_one_range_per_city(self):
+        with open(os.path.join(ROOT, 'counties.html'), encoding='utf-8') as f:
+            page = f.read()
+        for city in ('miami-storage', 'tampa-10x10', 'orlando-storage', 'jacksonville-storage'):
+            links = re.findall(rf'href="{city}\.html".*?(?=<a |</li>|</ul>)', page, re.S)
+            ranges = {r for x in links for r in re.findall(r'\$\d+–\$\d+', x)}
+            self.assertEqual(len(ranges), 1, f'{city}: {ranges}')
+
 
 if __name__ == '__main__':
     unittest.main()
