@@ -13,6 +13,8 @@ FAILS the run (exit 1) on:
     "$84 /mo → $167 /mo +$83 from month 5"
   - FAQPage structured data with a question that isn't shown on the page
     (Google: FAQ markup must match visible text; tools/render_faq.py shows it)
+  - a county whose price on the home page map differs from counties.html
+    (St. Lucie read $50 on one and $39 on the other, Dec 10 to 30)
 WARNS (printed, exit 0) on:
   - an FAQ answer with a dollar amount that appears nowhere else on the page
     (a sign the FAQ was not updated with the prices)
@@ -102,8 +104,28 @@ def check_faq(raw):
     return errors, warns
 
 
+TILE = re.compile(r'<a href="([\w-]+-county-storage\.html)" class="ct.*?<title>(.*?)</title>.*?class="pr">(.*?)<', re.S)
+
+
+def check_maps(root):
+    """The same map is typed into two pages, so a refresh can miss one."""
+    maps = []
+    for name in ('index.html', 'counties.html'):
+        path = os.path.join(root, name)
+        if not os.path.exists(path):
+            return []
+        maps.append({m[0]: m[1:] for m in TILE.findall(open(path, encoding='utf-8').read())})
+    home, full = maps
+    return [f'{c}: the home page map says "{" / ".join(home.get(c, ("missing",)))}", '
+            f'counties.html says "{" / ".join(full.get(c, ("missing",)))}"'
+            for c in sorted(set(home) | set(full)) if home.get(c) != full.get(c)]
+
+
 def main(root='.'):
     failed, checked, warns = 0, 0, []
+    for e in check_maps(root):
+        failed += 1
+        print(f'::error file=index.html::{e}')
     for path in sorted(glob.glob(os.path.join(root, '**', '*.html'), recursive=True)):
         raw = open(path, encoding='utf-8').read()
         n, errors = check_text(text_of(raw))

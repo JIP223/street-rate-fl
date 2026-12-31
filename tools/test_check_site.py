@@ -28,6 +28,30 @@ class MathTests(unittest.TestCase):
         self.assertEqual(c.check_text('From $80/mo online or $118 in-store.'), (0, []))
 
 
+class MapTests(unittest.TestCase):
+    def site(self, home, full):
+        d = tempfile.mkdtemp()
+        for name, price in (('index.html', home), ('counties.html', full)):
+            with open(os.path.join(d, name), 'w') as f:
+                f.write('<a href="st-lucie-county-storage.html" class="ct t4"><title>St. Lucie County: '
+                        f'from {price}/mo</title><rect/><text class="pr">{price}</text></a>')
+        return d
+
+    def test_the_two_maps_must_agree(self):
+        self.assertEqual(c.check_maps(self.site('$39', '$39')), [])
+        self.assertEqual(c.main(self.site('$39', '$39')), 0)
+        wrong = c.check_maps(self.site('$50', '$39'))
+        self.assertEqual(len(wrong), 1)
+        self.assertIn('st-lucie', wrong[0])
+        self.assertEqual(c.main(self.site('$50', '$39')), 1)
+
+    def test_all_67_counties_are_on_both_maps(self):
+        root = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
+        for name in ('index.html', 'counties.html'):
+            tiles = c.TILE.findall(open(os.path.join(root, name), encoding='utf-8').read())
+            self.assertEqual(len({t[0] for t in tiles}), 67, name)
+
+
 class PageTests(unittest.TestCase):
     def page(self, body):
         d = tempfile.mkdtemp()
