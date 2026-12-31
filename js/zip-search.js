@@ -150,7 +150,25 @@
     }
   }
 
+  // The map's colors follow the price printed on each tile, so a price refresh
+  // can't leave an old color behind. Same bands as the key beside the map.
+  function band(text) {
+    var price = parseFloat(String(text).replace(/[$,\s]/g, ""));
+    if (isNaN(price)) return null;                    // "call": keeps its own style
+    return price < 60 ? "t4" : price < 80 ? "t3" : price < 90 ? "t2" : "t1";
+  }
+
+  function colorMap() {
+    document.querySelectorAll("a.ct").forEach(function (tile) {
+      var label = tile.querySelector(".pr");
+      var want = label && band(label.textContent);
+      if (!want) return;
+      ["t0", "t1", "t2", "t3", "t4"].forEach(function (c) { tile.classList.toggle(c, c === want); });
+    });
+  }
+
   function init() {
+    colorMap();
     document.querySelectorAll("[data-zip-search]").forEach(bind);
   }
 
